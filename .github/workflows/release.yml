@@ -1,0 +1,62 @@
+name: Publish mod release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: publish-mod-release
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Package the mod
+        id: package
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          manifest = json.loads(Path('manifest.json').read_text(encoding='utf-8'))
+          mod_id = manifest['id']
+          version = manifest['version']
+          if not re.fullmatch(r'[A-Za-z0-9_-]+', mod_id):
+              raise SystemExit('Invalid mod ID')
+          if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+              raise SystemExit('A stable version must use MAJOR.MINOR.PATCH')
+          if manifest.get('github', '').lower() != os.environ['GITHUB_REPOSITORY'].lower():
+              raise SystemExit('The manifest must point to this repository')
+
+          archive = f'{mod_id}-{version}.zip'
+          with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as package:
+              for name in ('manifest.json', 'main.lua', 'survey.lua', 'route.lua', 'view.lua', 'marker.lua', 'README.md'):
+                  package.write(name, name)
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print(f'tag=v{version}', file=output)
+              print(f'archive={archive}', file=output)
+          PY
+
+      - name: Publish the ZIP as a release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.package.outputs.tag }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: |
+          gh release create "$RELEASE_TAG" "$ARCHIVE" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Hoenn Field Scout $RELEASE_TAG" \
+            --notes "Import the attached ZIP for a manual install, or use the Gen1Recomp launcher's MODS panel to update an install that already supports GitHub updates." \
+            --generate-notes
