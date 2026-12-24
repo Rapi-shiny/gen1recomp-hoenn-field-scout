@@ -1,49 +1,49 @@
 # Hoenn Field Scout
 
-Hoenn Field Scout ajoute un radar de terrain à **Pokémon Rubis, Saphir et Émeraude** dans Gen1Recomp Deluxe. Le radar lit les tables de rencontres du jeu et de la zone en cours. Les libellés de l’interface sont en anglais.
+Hoenn Field Scout adds a field radar to **Pokémon Ruby, Sapphire and Emerald** in Gen1Recomp Deluxe. It reads the encounter tables for your game and current area.
 
 ## Installation
 
-1. Utilise **Gen1Recomp Deluxe v0.4.20** ou une version compatible plus récente.
-2. Télécharge le ZIP de la [dernière release](../../releases/latest). Dans le lanceur, choisis **MODS → Import mod .zip** et sélectionne l’archive sans l’extraire.
-3. Active **Hoenn Field Scout** pour le jeu voulu, puis lance ou relance ce jeu.
+1. Use **Gen1Recomp Deluxe v0.4.20** or a newer compatible version.
+2. Download the ZIP from the [latest release](https://github.com/Rapi-shiny/gen1recomp-hoenn-field-scout/releases/latest). In the launcher, open **MODS → Import mod .zip** and select the archive without extracting it.
+3. Enable **Hoenn Field Scout** for your game, then launch or restart it.
 
-Le mod demande `engine_internals` pour lire le terrain et relier le radar au moteur des rencontres.
+The mod uses the `engine_internals` permission to read the terrain and trigger encounters through the game engine.
 
-## Mettre à jour le mod
+## Updating the mod
 
-Si tu as la v0.1.3 ou une version antérieure, retire-la du lanceur, importe une fois le ZIP de la v0.1.4 ou d’une version ultérieure, puis réactive le mod pour ton jeu.
+If you have v0.1.3 or earlier, remove it from the launcher, import the ZIP for v0.1.4 or later once, and re-enable the mod for your game.
 
-Ensuite, dans le lanceur, utilise **MODS → Check for updates**, puis **Update** sur la ligne de **Hoenn Field Scout** lorsqu’une nouvelle version est proposée.
+After that, open **MODS → Check for updates** in the launcher. Choose **Update** for **Hoenn Field Scout** when a newer version is available.
 
-## Chercher un Pokémon
+## Tracking Pokémon
 
-Après avoir reçu le Pokédex, ouvre **START → SCOUT**. Le radar affiche les espèces locales, leurs habitats et la progression des captures. Les espèces inconnues restent anonymes. Choisis une espèce déjà vue et appuie sur **A** pour la chercher.
+Once you receive the Pokédex, open **START → SCOUT**. The radar lists local species, their habitats, and your catching progress. Species you haven't seen appear as **Undiscovered**. Select a species you've seen and press **A** to track it.
 
-- Marche vers la case signalée en suivant la direction et la distance du radar. Une ombre animée marque la case cible si elle se trouve dans l’herbe. La rencontre se déclenche sur cette case. Courir à proximité ou prendre le vélo fait fuir la cible.
-- Cherche à pied pour les espèces terrestres, y compris dans les grottes. Cherche en utilisant Surf pour les espèces aquatiques ou accessibles à la pêche. Les espèces des rochers sont répertoriées dans le radar.
-- Une fois le radar ouvert pour la première fois, il peut signaler spontanément un Pokémon sauvage. Les signaux expirent si tu t’éloignes, changes de carte ou entres dans un autre combat.
-- Après la première ouverture du radar, chaque rencontre sauvage augmente le rang de recherche de l’espèce. Les rangs sont enregistrés avec ta sauvegarde. Capturer ou vaincre une cible prolonge sa chaîne de recherche. La fiche de l’espèce suivie affiche la chaîne en cours. Les autres espèces identifiées affichent zéro. Prendre la fuite ou perdre la trace coupe la chaîne.
-- Un rang ou une chaîne élevée peut améliorer le niveau, le potentiel (IV), les chances de trouver une capacité Œuf et les chances de rencontrer un Pokémon chromatique. Les capacités Œuf dépendent des données du jeu importées par Gen1Recomp.
+- Follow the radar's direction and distance on foot. An animated shadow marks the target tile if it's in grass. Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
+- Track land species on foot, including in caves. Use Surf to track Pokémon found in water or by fishing. The radar lists Pokémon found in breakable rocks.
+- After you first open the radar, it can pick up wild Pokémon on its own. You lose the signal if you wander too far, change maps, or enter another battle.
+- After you first open the radar, each wild encounter raises that species' search rank. Ranks are stored with your save. Catching or defeating a tracked Pokémon extends its chain. The species you're chaining shows the current count. Other identified species show zero. Running away or losing the signal breaks the chain.
+- Higher search ranks and longer chains can lead to higher-level Pokémon, better IVs, Egg Moves, and better odds of finding a Shiny. Egg Moves depend on the data Gen1Recomp imported from your game.
 
-Le radar révèle progressivement le niveau, le potentiel, une capacité Œuf éventuelle ou le talent normal. La version GBA utilise les talents de troisième génération.
+The radar gradually reveals the target's level, IV potential, and either an Egg Move or its regular Ability. Pokémon use their Gen III Abilities.
 
-## Commandes
+## Controls
 
-| Dans SCOUT | Action |
+| In SCOUT | Action |
 | --- | --- |
-| Haut / Bas | Choisir une espèce |
-| Gauche / Droite | Parcourir la liste par page |
-| A | Chercher l’espèce sélectionnée |
-| B ou START | Revenir au terrain |
-| SELECT | Annuler le signal en cours et revenir au terrain |
+| Up / Down | Select a species |
+| Left / Right | Move through the list one page at a time |
+| A | Track the selected species |
+| B or START | Return to the field |
+| SELECT | Cancel the current signal and return to the field |
 
-## Validation
+## Testing
 
-Depuis la v0.1.1, le radar et les indications sur le terrain sont dessinés au niveau de la fenêtre. La densité du texte s’adapte à la taille de l’affichage.
+Since v0.1.1, the radar menu and field indicators draw at the window's resolution. Text density scales with the display size.
 
-Les tests hors partie utilisent le code du gestionnaire de rencontres, des événements et des menus de Gen1Recomp v0.4.20 avec des cartes et des combats simulés. Les parties complètes et le rendu sur les trois jeux restent à vérifier.
+Headless tests use Gen1Recomp v0.4.20's encounter, event, and menu code with simulated maps and battles. Full playthroughs and in-game rendering across all three games still need verification.
 
-## Publier une version
+## Publishing a release
 
-Incrémente la version dans `manifest.json`, puis lance **Actions → Publish mod release** sur `main`. Le workflow construit le ZIP et le joint à la release pour que Gen1Recomp puisse le télécharger.
+Bump the version in `manifest.json`, then run **Actions → Publish mod release** on `main`. The workflow builds the installable ZIP and attaches it to the release so Gen1Recomp can download it.
