@@ -238,7 +238,8 @@ return function(mod)
     if voxelScene and voxelScene.placeAt then
       groundY, groundShift = voxelScene.placeAt(trace.x * 16 + 8, trace.y * 16 + 8)
     end
-    Marker.drawProjected(trace.x, trace.y, voxel, viewport, mirrored, groundY, groundShift)
+    Marker.drawProjected(trace.x, trace.y, voxel, viewport, mirrored, groundY, groundShift,
+      Collision.isGrass(trace.x, trace.y))
   end
 
   mod.events:on("game.ready", function(event)
