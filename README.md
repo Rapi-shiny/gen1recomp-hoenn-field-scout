@@ -42,7 +42,7 @@ The radar gradually reveals the target's level, IV potential, and either an Egg 
 
 Since v0.1.1, the radar menu and field indicators draw at the window's resolution. Text density scales with the display size.
 
-The entire Navi-Dex window, including its outer border and panels, follows the frame style selected in the game's options.
+The entire Navi-Dex window, including its outer border and panels, follows the frame style selected in the game's options. Its background uses the game's native window fill color, with text and selection colors adjusted for readability.
 
 Headless tests use Gen1Recomp v0.4.20's encounter, event, and menu code with simulated maps and battles. Full playthroughs and in-game rendering across all three games still need verification.
 

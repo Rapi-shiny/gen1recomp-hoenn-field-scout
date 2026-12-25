@@ -177,7 +177,7 @@ return function(mod)
       local options = (game and game.options) or (game and game.save and game.save.options) or {}
       local cart = Options.block(options)
       return tonumber(cart and cart.frameType) or 0
-    end, Chrome.userFrame)
+    end, Chrome.userFrame, Chrome.windowFillColor)
     Stack.push(ID, screen, { hideBelow = true, fullscreen = true })
   end
 

@@ -73,7 +73,27 @@ local function showName(name, width)
   return result .. "..."
 end
 
-function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame)
+local function mixColor(a, b, amount)
+  return {
+    a[1] + (b[1] - a[1]) * amount,
+    a[2] + (b[2] - a[2]) * amount,
+    a[3] + (b[3] - a[3]) * amount, 1,
+  }
+end
+
+local function menuColors(fill)
+  local light = fill[1] * 0.2126 + fill[2] * 0.7152 + fill[3] * 0.0722 > 0.53
+  local text = light and { 0.08, 0.12, 0.18, 1 } or { 0.96, 0.98, 1, 1 }
+  local accent = light and { 0.02, 0.32, 0.30, 1 } or { 0.45, 0.98, 0.88, 1 }
+  local signal = light and { 0.48, 0.27, 0.02, 1 } or amber
+  return {
+    background = fill, panel = fill, text = text, accent = accent, signal = signal,
+    muted = mixColor(fill, text, 0.78),
+    selected = mixColor(fill, text, 0.16),
+  }
+end
+
+function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, windowFill)
   local cursor, first, hint = 1, 1, nil
   local caught, known = 0, 0
   for _, row in ipairs(rows) do
@@ -105,11 +125,14 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame)
     drawOverlay = function(viewport)
       local g = beginOverlay(viewport)
       if not g then return end
-      box(g, ink, 0, 0, logicalWidth, logicalHeight)
+      local colors = menuColors(windowFill())
+      local white, muted, aqua, amber = colors.text, colors.muted, colors.accent, colors.signal
+      local panel, picked = colors.panel, colors.selected
+      box(g, colors.background, 0, 0, logicalWidth, logicalHeight)
       local selectedFrame = frameType()
       -- Frame the entire window, including the title and controls.
       drawFrame(selectedFrame, 1, 1, 28, 18)
-      box(g, ink, 8, 8, 224, 144)
+      box(g, colors.background, 8, 8, 224, 144)
       g.setFont(titleFont)
       printAt(g, white, "Hoenn Navi-Dex", 12, 10)
       g.setFont(font)
