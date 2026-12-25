@@ -61,18 +61,13 @@ end
 -- Draw projected pixel rows on the HUD after the voxel world is presented.
 -- The projector returns coordinates in the voxel canvas, which can differ
 -- from the window size and render resolution.
-function Marker.drawProjected(x, y, voxel, viewport, mirrored, groundY, groundShift, grass)
+function Marker.drawProjected(x, y, voxel, viewport, mirrored, groundY, groundShift)
   local w, h = voxel.size()
   if not (w and h and w > 0 and h > 0 and viewport and viewport.gameWidth > 0
       and viewport.gameHeight > 0) then return end
-  -- The original 12x8 mark is small against voxel grass. Center a wider
-  -- footprint in the tile there, keeping its depth on the ground plane.
-  local width, depth = grass and 15 or 12, grass and 12 or 8
-  local left = x * tileSize + (tileSize - width) / 2
-  local top = y * tileSize + (grass and (tileSize - depth) / 2 or 5)
+  local left, top = x * tileSize + 2, y * tileSize + 5
   local function point(px, py)
-    local sx, sy = voxel.project(left + (px - left) * width / 12,
-      groundY or 0, top + (py - top) * depth / 8 + (groundShift or 0))
+    local sx, sy = voxel.project(px, groundY or 0, py + (groundShift or 0))
     if not (sx and sy) then return nil end
     if mirrored then sy = h - sy end
     return viewport.gameX + sx / w * viewport.gameWidth,

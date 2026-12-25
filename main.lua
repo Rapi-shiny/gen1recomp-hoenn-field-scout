@@ -238,8 +238,15 @@ return function(mod)
     if voxelScene and voxelScene.placeAt then
       groundY, groundShift = voxelScene.placeAt(trace.x * 16 + 8, trace.y * 16 + 8)
     end
-    Marker.drawProjected(trace.x, trace.y, voxel, viewport, mirrored, groundY, groundShift,
-      Collision.isGrass(trace.x, trace.y))
+    -- SuperVoxel69's world override fills the renderer's world rectangle.
+    -- The HUD viewport is a separately fitted UI rectangle and can have
+    -- different margins. Using it makes the marker drift as the camera moves.
+    local rect = Renderer:frameRects()
+    if not rect then return end
+    Marker.drawProjected(trace.x, trace.y, voxel, {
+      gameX = rect.vux, gameY = rect.vuy,
+      gameWidth = rect.vuw, gameHeight = rect.vuh,
+    }, mirrored, groundY, groundShift)
   end
 
   mod.events:on("game.ready", function(event)
