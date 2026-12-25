@@ -73,8 +73,9 @@ local function menuColors(fill)
   }
 end
 
-function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, windowFill)
+function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, windowFill, frontPic)
   local cursor, first, hint = 1, 1, nil
+  local lastSpecies, lastPic
   local caught, known = 0, 0
   for _, row in ipairs(rows) do
     if row.caught then caught = caught + 1 end
@@ -130,12 +131,29 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, 
       end
       local row = rows[cursor]
       if row then
-        printAt(g, aqua, row.caught and "CAUGHT" or row.known and "SEEN" or "UNKNOWN", 140, 43)
-        printAt(g, white, table.concat(row.labels, " / "), 140, 55, 80)
-        printAt(g, muted, row.known and "Search rank " .. row.rank or "Encounter to identify", 140, 80, 80)
+        local pic
+        if row.known then
+          if lastSpecies ~= row.species then
+            lastSpecies, lastPic = row.species, frontPic(row.species)
+          end
+          pic = lastPic
+        end
+        if pic and pic.image then
+          local w, h = pic.w or 64, pic.h or 64
+          local scale = math.min(48 / w, 48 / h)
+          g.setColor(1, 1, 1, 1)
+          g.draw(pic.image, 180 - w * scale / 2, 42 + (48 - h * scale) / 2, 0, scale, scale)
+          local status = row.caught and "CAUGHT" or "SEEN"
+          printAt(g, aqua, showName(status .. " / " .. table.concat(row.labels, "/"), 80), 140, 87, 80)
+          printAt(g, muted, "Search rank " .. row.rank, 140, 97, 80)
+        else
+          printAt(g, aqua, row.caught and "CAUGHT" or row.known and "SEEN" or "UNKNOWN", 140, 43)
+          printAt(g, white, table.concat(row.labels, " / "), 140, 55, 80)
+          printAt(g, muted, row.known and "Search rank " .. row.rank or "Encounter to identify", 140, 80, 80)
+        end
         if row.known then
           local chain = chainFor(row.species)
-          printAt(g, chain > 0 and amber or muted, "Chain " .. chain, 140, 100)
+          printAt(g, chain > 0 and amber or muted, "Chain " .. chain, 140, pic and pic.image and 107 or 100)
         end
         printAt(g, muted, cursor .. "/" .. #rows, 82, 19, 38, "right")
       else

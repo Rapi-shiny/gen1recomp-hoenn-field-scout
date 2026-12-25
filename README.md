@@ -20,6 +20,8 @@ After that, open **MODS → Check for updates** in the launcher. Choose **Update
 
 Once you receive the Pokédex, open **START → NAVI-DEX**. The radar lists local species, their habitats, and your catching progress. Species you haven't seen appear as **Undiscovered**. Select a species you've seen and press **A** to track it.
 
+The right panel displays the selected known species' front sprite. Unknown species remain hidden.
+
 - Follow the radar's direction and distance on foot. An animated shadow marks the target tile on land, including in grass, caves, and desert sand. Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
 - Track land species on foot, including in caves. Use Surf to track Pokémon found in water or by fishing. The radar lists Pokémon found in breakable rocks.
 - After you first open the radar, it can pick up wild Pokémon on its own. You lose the signal if you wander too far, change maps, or enter another battle.

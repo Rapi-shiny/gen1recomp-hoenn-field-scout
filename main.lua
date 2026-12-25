@@ -179,7 +179,9 @@ return function(mod)
       local options = (game and game.options) or (game and game.save and game.save.options) or {}
       local cart = Options.block(options)
       return tonumber(cart and cart.frameType) or 0
-    end, Chrome.userFrame, Chrome.windowFillColor)
+    end, Chrome.userFrame, Chrome.windowFillColor, function(species)
+      return Pokemon.frontPic(species, 0, false)
+    end)
     Stack.push(ID, screen, { hideBelow = true, fullscreen = true })
   end
 
