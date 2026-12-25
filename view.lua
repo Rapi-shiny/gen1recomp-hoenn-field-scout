@@ -73,7 +73,7 @@ local function showName(name, width)
   return result .. "..."
 end
 
-function View.menu(rows, chainFor, search, cancel, close)
+function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame)
   local cursor, first, hint = 1, 1, nil
   local caught, known = 0, 0
   for _, row in ipairs(rows) do
@@ -112,29 +112,34 @@ function View.menu(rows, chainFor, search, cancel, close)
       g.setFont(font)
       printAt(g, muted, string.format("%d caught / %d local", caught, #rows), 134, 10, 97, "right")
       printAt(g, aqua, "LOCAL SPECIES", 9, 24)
-      box(g, panel, 8, 35, 122, 85)
-      box(g, panel, 135, 35, 97, 85)
+      -- Native frames use 8-pixel tiles and draw their border outside the content.
+      -- Keep the frame on the same transform as the high-resolution text.
+      local selectedFrame = frameType()
+      drawFrame(selectedFrame, 2, 5, 13, 10)
+      drawFrame(selectedFrame, 17, 5, 11, 10)
+      box(g, panel, 16, 40, 104, 80)
+      box(g, panel, 136, 40, 88, 80)
       for i = first, math.min(#rows, first + visibleRows - 1) do
-        local row, y = rows[i], 39 + (i - first) * 13
-        if i == cursor then box(g, picked, 10, y - 1, 118, 12) end
-        box(g, row.caught and aqua or row.known and amber or muted, 14, y + 3, 3, 3)
-        printAt(g, row.known and white or muted, showName(row.name, 101), 22, y)
+        local row, y = rows[i], 43 + (i - first) * 12
+        if i == cursor then box(g, picked, 17, y - 1, 102, 12) end
+        box(g, row.caught and aqua or row.known and amber or muted, 20, y + 3, 3, 3)
+        printAt(g, row.known and white or muted, showName(row.name, 88), 28, y)
       end
       local row = rows[cursor]
       if row then
-        printAt(g, aqua, row.caught and "CAUGHT" or row.known and "SEEN" or "UNKNOWN", 141, 41)
-        printAt(g, white, table.concat(row.labels, " / "), 141, 55, 85)
-        printAt(g, muted, row.known and "Search rank " .. row.rank or "Encounter to identify", 141, 80, 85)
+        printAt(g, aqua, row.caught and "CAUGHT" or row.known and "SEEN" or "UNKNOWN", 140, 43)
+        printAt(g, white, table.concat(row.labels, " / "), 140, 55, 80)
+        printAt(g, muted, row.known and "Search rank " .. row.rank or "Encounter to identify", 140, 80, 80)
         if row.known then
           local chain = chainFor(row.species)
-          printAt(g, chain > 0 and amber or muted, "Chain " .. chain, 141, 100)
+          printAt(g, chain > 0 and amber or muted, "Chain " .. chain, 140, 100)
         end
-        printAt(g, muted, cursor .. "/" .. #rows, 92, 24, 38, "right")
+        printAt(g, muted, cursor .. "/" .. #rows, 82, 24, 38, "right")
       else
-        printAt(g, muted, "No wild species logged here.", 13, 46, 112)
+        printAt(g, muted, "No wild species logged here.", 20, 46, 96)
       end
-      if hint then printAt(g, amber, hint, 9, 126, 222)
-      elseif #rows > 0 then printAt(g, muted, known .. " identified in this area", 9, 126) end
+      if hint then printAt(g, amber, hint, 9, 131, 222)
+      elseif #rows > 0 then printAt(g, muted, known .. " identified in this area", 9, 131) end
       box(g, picked, 0, 143, logicalWidth, 17)
       printAt(g, white, "A  Track     B  Close     SELECT  Cancel signal", 9, 146)
       g.pop()

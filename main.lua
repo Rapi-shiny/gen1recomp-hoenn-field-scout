@@ -23,6 +23,8 @@ return function(mod)
   local Safari = require("src.core.game3.safari")
   local Stack = require("src.ui.game3.stack")
   local StartMenu = require("src.ui.game3.start_menu")
+  local Options = require("src.core.game3.options")
+  local Chrome = require("src.ui.game3.chrome")
 
   local game, session
   local trace, pending, trackedBattle, notice
@@ -171,7 +173,11 @@ return function(mod)
     end, function()
       if trace then loseTrace("Search cancelled.") end
       closeScreen()
-    end, closeScreen)
+    end, closeScreen, function()
+      local options = (game and game.options) or (game and game.save and game.save.options) or {}
+      local cart = Options.block(options)
+      return tonumber(cart and cart.frameType) or 0
+    end, Chrome.userFrame)
     Stack.push(ID, screen, { hideBelow = true, fullscreen = true })
   end
 
