@@ -58,6 +58,37 @@ function Marker.draw(x, y, camX, camY)
   g.pop()
 end
 
+local projectedMesh
+-- SuperVoxel69 projects map coordinates through its own camera. Keep the
+-- marker on the ground by projecting the four corners of its sprite.
+function Marker.drawProjected(x, y, project)
+  local left, top = x * tileSize + 2, y * tileSize + 5
+  local x0, y0 = project(left, top)
+  local x1, y1 = project(left + 12, top)
+  local x2, y2 = project(left + 12, top + 8)
+  local x3, y3 = project(left, top + 8)
+  if not (x0 and x1 and x2 and x3) then return end
+  local g = love.graphics
+  local vertices = {
+    { x0, y0, 0, 0, 1, 1, 1, 1 }, { x1, y1, 1, 0, 1, 1, 1, 1 },
+    { x2, y2, 1, 1, 1, 1, 1, 1 }, { x3, y3, 0, 1, 1, 1, 1, 1 },
+  }
+  if not projectedMesh then
+    projectedMesh = g.newMesh(vertices, "fan", "stream")
+  else
+    projectedMesh:setVertices(vertices)
+  end
+  local phase = 1 + math.floor(love.timer.getTime() * 4) % #frames
+  projectedMesh:setTexture(frameImage(phase))
+  g.push("all")
+  g.origin()
+  g.setShader()
+  g.setBlendMode("alpha")
+  g.setColor(1, 1, 1, 1)
+  g.draw(projectedMesh)
+  g.pop()
+end
+
 function Marker.register(drawLayer)
   local layers = FieldEffects._hoennFieldScoutLayers
   if not layers then

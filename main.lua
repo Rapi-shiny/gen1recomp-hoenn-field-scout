@@ -203,18 +203,47 @@ return function(mod)
     return rows
   end)
 
-  local function drawLandMarker(camX, camY)
+  local function markerVisible()
     if not (trace and trace.mode == "land" and session and game and game.phase == "field"
-        and game.session == session and session.map == trace.map and Runtime.isActive()) then return end
-    if Stack.busy() or Field.locked or Battle.isActive() then return end
-    if Encounters.terrainAt(trace.x, trace.y) == "land" then
-      Marker.draw(trace.x, trace.y, camX, camY)
+        and game.session == session and session.map == trace.map and Runtime.isActive()) then return false end
+    if Stack.busy() or Field.locked or Battle.isActive() then return false end
+    return Encounters.terrainAt(trace.x, trace.y) == "land"
+  end
+
+  local function drawLandMarker(camX, camY)
+    if markerVisible() then Marker.draw(trace.x, trace.y, camX, camY) end
+  end
+
+  local voxelSource, voxelBridge
+  local function installVoxelBridge()
+    if voxelSource and voxelSource.drawFx == voxelBridge then return end
+    if type(mod.find) ~= "function" then return end
+    local ok, sv = pcall(mod.find, "supervoxel69")
+    local source = ok and sv and sv.exports and sv.exports.lib and sv.exports.lib.source
+    if not (source and source.generation == 3 and type(source.drawFx) == "function") then return end
+    local bridge = source._hoennNaviDexBridge
+    if not bridge then
+      bridge = { previous = source.drawFx }
+      bridge.wrapper = function(ctx, project, scale)
+        bridge.previous(ctx, project, scale)
+        if bridge.draw then bridge.draw(project) end
+      end
+      source._hoennNaviDexBridge = bridge
+      source.drawFx = bridge.wrapper
     end
+    bridge.draw = function(project)
+      if markerVisible() and type(project) == "function" then
+        -- A missing optional graphics feature must not interrupt the world renderer.
+        pcall(Marker.drawProjected, trace.x, trace.y, project)
+      end
+    end
+    voxelSource, voxelBridge = source, source.drawFx
   end
 
   mod.events:on("game.ready", function(event)
     game = event.game
     Marker.register(drawLandMarker)
+    installVoxelBridge()
   end)
 
   mod.events:on("map.entered", function(event)
@@ -225,6 +254,7 @@ return function(mod)
   mod.hooks:wrap("input.step", function(next, activeGame, dt)
     if activeGame == game then
       syncSession()
+      installVoxelBridge()
       if notice then
         notice.seconds = notice.seconds - (dt or 1 / 60)
         if notice.seconds <= 0 then notice = nil end
