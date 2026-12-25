@@ -1,12 +1,12 @@
-# Hoenn Field Scout
+# poke-nav
 
-Hoenn Field Scout adds a field radar to **Pokémon Ruby, Sapphire and Emerald** in Gen1Recomp Deluxe. It reads the encounter tables for your game and current area.
+poke-nav adds a field radar to **Pokémon Ruby, Sapphire and Emerald** in Gen1Recomp Deluxe. It reads the encounter tables for your game and current area.
 
 ## Installation
 
 1. Use **Gen1Recomp Deluxe v0.4.20** or a newer compatible version.
 2. Download the ZIP from the [latest release](https://github.com/Rapi-shiny/gen1recomp-hoenn-field-scout/releases/latest). In the launcher, open **MODS → Import mod .zip** and select the archive without extracting it.
-3. Enable **Hoenn Field Scout** for your game, then launch or restart it.
+3. Enable **poke-nav** for your game, then launch or restart it.
 
 The mod uses the `engine_internals` permission to read the terrain and trigger encounters through the game engine.
 
@@ -14,11 +14,11 @@ The mod uses the `engine_internals` permission to read the terrain and trigger e
 
 If you have v0.1.3 or earlier, remove it from the launcher, import the ZIP for v0.1.4 or later once, and re-enable the mod for your game.
 
-After that, open **MODS → Check for updates** in the launcher. Choose **Update** for **Hoenn Field Scout** when a newer version is available.
+After that, open **MODS → Check for updates** in the launcher. Choose **Update** for **poke-nav** when a newer version is available.
 
 ## Tracking Pokémon
 
-Once you receive the Pokédex, open **START → SCOUT**. The radar lists local species, their habitats, and your catching progress. Species you haven't seen appear as **Undiscovered**. Select a species you've seen and press **A** to track it.
+Once you receive the Pokédex, open **START → POKE-NAV**. The radar lists local species, their habitats, and your catching progress. Species you haven't seen appear as **Undiscovered**. Select a species you've seen and press **A** to track it.
 
 - Follow the radar's direction and distance on foot. An animated shadow marks the target tile on land, including in grass, caves, and desert sand. Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
 - Track land species on foot, including in caves. Use Surf to track Pokémon found in water or by fishing. The radar lists Pokémon found in breakable rocks.
@@ -30,7 +30,7 @@ The radar gradually reveals the target's level, IV potential, and either an Egg 
 
 ## Controls
 
-| In SCOUT | Action |
+| In POKE-NAV | Action |
 | --- | --- |
 | Up / Down | Select a species |
 | Left / Right | Move through the list one page at a time |
