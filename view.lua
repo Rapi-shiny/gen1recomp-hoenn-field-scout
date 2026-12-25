@@ -106,15 +106,17 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame)
       local g = beginOverlay(viewport)
       if not g then return end
       box(g, ink, 0, 0, logicalWidth, logicalHeight)
-      box(g, aqua, 0, 0, logicalWidth, 2)
+      local selectedFrame = frameType()
+      -- Frame the entire window, including the title and controls.
+      drawFrame(selectedFrame, 1, 1, 28, 18)
+      box(g, ink, 8, 8, 224, 144)
       g.setFont(titleFont)
-      printAt(g, white, "Hoenn Navi-Dex", 9, 6)
+      printAt(g, white, "Hoenn Navi-Dex", 12, 10)
       g.setFont(font)
-      printAt(g, muted, string.format("%d caught / %d local", caught, #rows), 134, 10, 97, "right")
-      printAt(g, aqua, "LOCAL SPECIES", 9, 24)
+      printAt(g, muted, string.format("%d caught / %d local", caught, #rows), 134, 13, 94, "right")
+      printAt(g, aqua, "LOCAL SPECIES", 12, 24)
       -- Native frames use 8-pixel tiles and draw their border outside the content.
       -- Keep the frame on the same transform as the high-resolution text.
-      local selectedFrame = frameType()
       drawFrame(selectedFrame, 2, 5, 13, 10)
       drawFrame(selectedFrame, 17, 5, 11, 10)
       box(g, panel, 16, 40, 104, 80)
@@ -138,10 +140,10 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame)
       else
         printAt(g, muted, "No wild species logged here.", 20, 46, 96)
       end
-      if hint then printAt(g, amber, hint, 9, 131, 222)
-      elseif #rows > 0 then printAt(g, muted, known .. " identified in this area", 9, 131) end
-      box(g, picked, 0, 143, logicalWidth, 17)
-      printAt(g, white, "A  Track     B  Close     SELECT  Cancel signal", 9, 146)
+      if hint then printAt(g, amber, hint, 12, 130, 216)
+      elseif #rows > 0 then printAt(g, muted, known .. " identified in this area", 12, 130) end
+      box(g, picked, 8, 140, 224, 12)
+      printAt(g, white, "A  Track     B  Close     SELECT  Cancel signal", 12, 142)
       g.pop()
     end,
   }
