@@ -1,12 +1,12 @@
-# poke-nav
+# Hoenn Poké-Nav
 
-poke-nav adds a field radar to **Pokémon Ruby, Sapphire and Emerald** in Gen1Recomp Deluxe. It reads the encounter tables for your game and current area.
+Hoenn Poké-Nav adds a field radar to **Pokémon Ruby, Sapphire and Emerald** in Gen1Recomp Deluxe. It reads the encounter tables for your game and current area.
 
 ## Installation
 
 1. Use **Gen1Recomp Deluxe v0.4.20** or a newer compatible version.
-2. Download the ZIP from the [latest release](https://github.com/Rapi-shiny/gen1recomp-hoenn-field-scout/releases/latest). In the launcher, open **MODS → Import mod .zip** and select the archive without extracting it.
-3. Enable **poke-nav** for your game, then launch or restart it.
+2. Download the ZIP from the [latest release](https://github.com/Rapi-shiny/gen1recomp-hoenn-poke-nav/releases/latest). In the launcher, open **MODS → Import mod .zip** and select the archive without extracting it.
+3. Enable **Hoenn Poké-Nav** for your game, then launch or restart it.
 
 The mod uses the `engine_internals` permission to read the terrain and trigger encounters through the game engine.
 
@@ -14,7 +14,7 @@ The mod uses the `engine_internals` permission to read the terrain and trigger e
 
 If you have v0.1.3 or earlier, remove it from the launcher, import the ZIP for v0.1.4 or later once, and re-enable the mod for your game.
 
-After that, open **MODS → Check for updates** in the launcher. Choose **Update** for **poke-nav** when a newer version is available.
+After that, open **MODS → Check for updates** in the launcher. Choose **Update** for **Hoenn Poké-Nav** when a newer version is available.
 
 ## Tracking Pokémon
 
