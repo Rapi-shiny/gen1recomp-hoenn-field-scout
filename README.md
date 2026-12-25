@@ -20,7 +20,7 @@ After that, open **MODS → Check for updates** in the launcher. Choose **Update
 
 Once you receive the Pokédex, open **START → SCOUT**. The radar lists local species, their habitats, and your catching progress. Species you haven't seen appear as **Undiscovered**. Select a species you've seen and press **A** to track it.
 
-- Follow the radar's direction and distance on foot. An animated shadow marks the target tile if it's in grass. Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
+- Follow the radar's direction and distance on foot. An animated shadow marks the target tile on land, including in grass, caves, and desert sand. Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
 - Track land species on foot, including in caves. Use Surf to track Pokémon found in water or by fishing. The radar lists Pokémon found in breakable rocks.
 - After you first open the radar, it can pick up wild Pokémon on its own. You lose the signal if you wander too far, change maps, or enter another battle.
 - After you first open the radar, each wild encounter raises that species' search rank. Ranks are stored with your save. Catching or defeating a tracked Pokémon extends its chain. The species you're chaining shows the current count. Other identified species show zero. Running away or losing the signal breaks the chain.
