@@ -40,7 +40,7 @@ The radar gradually reveals the target's level, IV potential, and either an Egg 
 
 ## Testing
 
-Since v0.1.1, the radar menu and field indicators draw at the window's resolution. Text density scales with the display size.
+The radar menu and field indicators draw at the window's resolution. Text uses the active game's native font, scaled with the viewport.
 
 The entire Navi-Dex window, including its outer border and panels, follows the frame style selected in the game's options. Its background uses the game's native window fill color, with text and selection colors adjusted for readability.
 

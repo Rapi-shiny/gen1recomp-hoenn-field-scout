@@ -9,22 +9,9 @@ local aqua = { 0.36, 0.90, 0.83, 1 }
 local amber = { 1, 0.80, 0.42, 1 }
 local visibleRows = 6
 local logicalWidth, logicalHeight = 240, 160
-local font, titleFont, fontDensity
-
-local function displayDensity(g, sx, sy)
-  local canvas = g.getCanvas()
-  if canvas then
-    local w, h = canvas:getDimensions()
-    local pw, ph = canvas:getPixelDimensions()
-    return math.max(sx * pw / w, sy * ph / h)
-  end
-  if g.getPixelDimensions and g.getDimensions then
-    local w, h = g.getDimensions()
-    local pw, ph = g.getPixelDimensions()
-    return math.max(sx * pw / math.max(1, w), sy * ph / math.max(1, h))
-  end
-  return math.max(sx, sy) * (g.getDPIScale and g.getDPIScale() or 1)
-end
+local font
+local smallFace, normalFace = { font = "small" }, { font = "normal" }
+function View.setFont(gameFont) font = gameFont end
 
 local function beginOverlay(viewport)
   local width, height = viewport.gameWidth, viewport.gameHeight
@@ -32,16 +19,6 @@ local function beginOverlay(viewport)
 
   local g = love.graphics
   local sx, sy = width / logicalWidth, height / logicalHeight
-  local density = math.max(1, math.ceil(displayDensity(g, sx, sy) - 1e-6))
-  if fontDensity ~= density then
-    -- Rasterize for the destination's pixels while keeping the 240×160 layout units.
-    font = g.newFont(8, "normal", density)
-    titleFont = g.newFont(11, "normal", density)
-    font:setFilter("linear", "linear")
-    titleFont:setFilter("linear", "linear")
-    fontDensity = density
-  end
-
   g.push("all")
   g.origin()
   g.setShader()
@@ -57,17 +34,20 @@ local function box(g, color, x, y, w, h)
   g.rectangle("fill", x, y, w, h)
 end
 
-local function printAt(g, color, value, x, y, width, align)
-  g.setColor(color)
-  if width then g.printf(value, x, y, width, align or "left")
-  else g.print(value, x, y) end
+local function printAt(g, color, value, x, y, width, align, face)
+  face = face or smallFace
+  if width and align == "right" then x = x + width - font.measure(value, face) end
+  font.draw(value, x, y, {
+    font = face.font, maxWidth = width or 240,
+    colors = { fg = color, shadow = { 0, 0, 0, 0 }, bg = { 0, 0, 0, 0 } },
+  })
 end
 
 local function showName(name, width)
-  if font:getWidth(name) <= width then return name end
+  if font.measure(name, smallFace) <= width then return name end
   local result = ""
   for character in name:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-    if font:getWidth(result .. character .. "...") > width then break end
+    if font.measure(result .. character .. "...", smallFace) > width then break end
     result = result .. character
   end
   return result .. "..."
@@ -133,9 +113,7 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, 
       -- Frame the entire window, including the title and controls.
       drawFrame(selectedFrame, 1, 1, 28, 18)
       box(g, colors.background, 8, 8, 224, 144)
-      g.setFont(titleFont)
-      printAt(g, white, "Hoenn Navi-Dex", 12, 10)
-      g.setFont(font)
+      printAt(g, white, "Hoenn Navi-Dex", 12, 10, nil, nil, normalFace)
       printAt(g, muted, string.format("%d caught / %d local", caught, #rows), 134, 13, 94, "right")
       printAt(g, aqua, "LOCAL SPECIES", 12, 24)
       -- Native frames use 8-pixel tiles and draw their border outside the content.
@@ -177,7 +155,6 @@ local headings = { up = "N", down = "S", left = "W", right = "E" }
 function View.hud(viewport, trace, notice, pokemon, chain)
   local g = beginOverlay(viewport)
   if not g then return end
-  g.setFont(font)
   if trace then
     local nextStep = trace.path[#trace.path]
     local distance = #trace.path

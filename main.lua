@@ -25,6 +25,8 @@ return function(mod)
   local StartMenu = require("src.ui.game3.start_menu")
   local Options = require("src.core.game3.options")
   local Chrome = require("src.ui.game3.chrome")
+  local GameFont = require("src.ui.game3.frlg_font")
+  View.setFont(GameFont)
 
   local game, session
   local trace, pending, trackedBattle, notice

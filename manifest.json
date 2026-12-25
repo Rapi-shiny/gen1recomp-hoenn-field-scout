@@ -1,7 +1,7 @@
 {
   "id": "hoenn_field_scout",
   "name": "Hoenn Navi-Dex",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "api": 2,
   "entry": "main.lua",
   "profile": "content",
