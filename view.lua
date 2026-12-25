@@ -113,9 +113,9 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, 
       -- Frame the entire window, including the title and controls.
       drawFrame(selectedFrame, 1, 1, 28, 18)
       box(g, colors.background, 8, 8, 224, 144)
-      printAt(g, white, "Hoenn Navi-Dex", 12, 10, nil, nil, normalFace)
-      printAt(g, muted, string.format("%d caught / %d local", caught, #rows), 134, 13, 94, "right")
-      printAt(g, aqua, "LOCAL SPECIES", 12, 24)
+      printAt(g, white, "Hoenn Navi-Dex", 12, 8, nil, nil, normalFace)
+      printAt(g, muted, string.format("%d caught / %d local", caught, #rows), 134, 10, 94, "right")
+      printAt(g, aqua, "LOCAL SPECIES", 12, 19)
       -- Native frames use 8-pixel tiles and draw their border outside the content.
       -- Keep the frame on the same transform as the high-resolution text.
       drawFrame(selectedFrame, 2, 5, 13, 10)
@@ -124,8 +124,8 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, 
       box(g, panel, 136, 40, 88, 80)
       for i = first, math.min(#rows, first + visibleRows - 1) do
         local row, y = rows[i], 43 + (i - first) * 12
-        if i == cursor then box(g, picked, 17, y - 1, 102, 12) end
-        box(g, row.caught and aqua or row.known and amber or muted, 20, y + 3, 3, 3)
+        if i == cursor then box(g, picked, 17, y + 2, 102, 11) end
+        box(g, row.caught and aqua or row.known and amber or muted, 20, y + 6, 3, 3)
         printAt(g, row.known and white or muted, showName(row.name, 88), 28, y)
       end
       local row = rows[cursor]
@@ -137,14 +137,14 @@ function View.menu(rows, chainFor, search, cancel, close, frameType, drawFrame, 
           local chain = chainFor(row.species)
           printAt(g, chain > 0 and amber or muted, "Chain " .. chain, 140, 100)
         end
-        printAt(g, muted, cursor .. "/" .. #rows, 82, 24, 38, "right")
+        printAt(g, muted, cursor .. "/" .. #rows, 82, 19, 38, "right")
       else
         printAt(g, muted, "No wild species logged here.", 20, 46, 96)
       end
-      if hint then printAt(g, amber, hint, 12, 130, 216)
-      elseif #rows > 0 then printAt(g, muted, known .. " identified in this area", 12, 130) end
-      box(g, picked, 8, 140, 224, 12)
-      printAt(g, white, "A  Track     B  Close     SELECT  Cancel signal", 12, 142)
+      if hint then printAt(g, amber, hint, 12, 125, 216)
+      elseif #rows > 0 then printAt(g, muted, known .. " identified in this area", 12, 125) end
+      box(g, picked, 8, 138, 224, 14)
+      printAt(g, white, "A  Track     B  Close     SELECT  Cancel signal", 12, 137)
       g.pop()
     end,
   }
