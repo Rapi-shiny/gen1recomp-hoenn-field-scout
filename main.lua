@@ -29,6 +29,11 @@ return function(mod)
   View.setFont(GameFont)
 
   local game, session
+  local function frameType()
+    local options = (game and game.options) or (game and game.save and game.save.options) or {}
+    local cart = Options.block(options)
+    return tonumber(cart and cart.frameType) or 0
+  end
   local trace, pending, trackedBattle, notice
   local chainSpecies, chain, quietSteps = nil, 0, 0
   local fastStep = false
@@ -175,11 +180,7 @@ return function(mod)
     end, function()
       if trace then loseTrace("Search cancelled.") end
       closeScreen()
-    end, closeScreen, function()
-      local options = (game and game.options) or (game and game.save and game.save.options) or {}
-      local cart = Options.block(options)
-      return tonumber(cart and cart.frameType) or 0
-    end, Chrome.userFrame, Chrome.windowFillColor, function(species)
+    end, closeScreen, frameType, Chrome.userFrame, Chrome.windowFillColor, function(species)
       return Pokemon.frontPic(species, 0, false)
     end)
     Stack.push(ID, screen, { hideBelow = true, fullscreen = true })
@@ -332,7 +333,7 @@ return function(mod)
     if top and top.id == ID then
       top.mod.drawOverlay(viewport)
     elseif not top and (trace or notice) then
-      View.hud(viewport, trace, notice, Pokemon, chain)
+      View.hud(viewport, trace, notice, Pokemon, chain, frameType, Chrome.userFrame, Chrome.windowFillColor)
     end
     return result
   end)

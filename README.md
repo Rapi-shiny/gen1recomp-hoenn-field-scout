@@ -22,6 +22,8 @@ Once you receive the Pokédex, open **START → NAVI-DEX**. The radar lists loca
 
 The right panel displays the selected known species' front sprite. Unknown species remain hidden.
 
+The field search banner and notices use the selected game frame and native window fill color as well.
+
 - Follow the radar's direction and distance on foot. An animated shadow marks the target tile on land, including in grass, caves, and desert sand. Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
 - Track land species on foot, including in caves. Use Surf to track Pokémon found in water or by fishing. The radar lists Pokémon found in breakable rocks.
 - After you first open the radar, it can pick up wild Pokémon on its own. You lose the signal if you wander too far, change maps, or enter another battle.

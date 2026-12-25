@@ -170,25 +170,41 @@ end
 
 local headings = { up = "N", down = "S", left = "W", right = "E" }
 
-function View.hud(viewport, trace, notice, pokemon, chain)
+local function hudFrame(g, frameType, drawFrame, windowFill, height)
+  local colors = menuColors(windowFill())
+  drawFrame(frameType(), 2, 2, 17, height)
+  box(g, colors.background, 16, 16, 136, height * 8)
+  return colors
+end
+
+local function wrapTwo(text, width)
+  local first, rest = "", ""
+  for word in tostring(text):gmatch("%S+") do
+    local candidate = first == "" and word or first .. " " .. word
+    if rest == "" and font.measure(candidate, smallFace) <= width then first = candidate
+    else rest = rest == "" and word or rest .. " " .. word end
+  end
+  return showName(first, width), showName(rest, width)
+end
+
+function View.hud(viewport, trace, notice, pokemon, chain, frameType, drawFrame, windowFill)
   local g = beginOverlay(viewport)
   if not g then return end
   if trace then
+    local colors = hudFrame(g, frameType, drawFrame, windowFill, 4)
     local nextStep = trace.path[#trace.path]
     local distance = #trace.path
     local name = trace.anonymous and "Unknown signal" or pokemon.name(trace.species)
     local direction = nextStep and headings[nextStep.dir] or "Here"
-    box(g, ink, 5, 5, 145, 33)
-    box(g, aqua, 5, 5, 2, 33)
-    printAt(g, aqua, showName(name, 86), 11, 7)
-    printAt(g, white, direction .. "  " .. distance .. " step" .. (distance == 1 and "" or "s"), 97, 7, 48, "right")
+    printAt(g, colors.accent, showName(name, 76), 20, 12)
+    printAt(g, colors.text, direction .. "  " .. distance .. " step" .. (distance == 1 and "" or "s"), 98, 12, 50, "right")
     local detail = "Walk near the signal"
     if distance <= 4 then
       detail = "Lv " .. trace.encounter.level
       if trace.rank >= 3 then detail = detail .. "  /  Potential " .. trace.potential .. "/3" end
       if trace.rank >= 6 and trace.move then detail = detail .. "  /  Rare move" end
     end
-    printAt(g, white, detail, 11, 17)
+    printAt(g, colors.text, showName(detail, 128), 20, 23)
     local footer = trace.steps .. " steps left"
     if chain > 0 then footer = footer .. "  /  Chain " .. chain end
     if trace.rank >= 6 and distance <= 2 and trace.move then
@@ -196,11 +212,12 @@ function View.hud(viewport, trace, notice, pokemon, chain)
     elseif trace.rank >= 8 and distance <= 2 and trace.ability > 0 then
       footer = showName(pokemon.abilityName(trace.ability) or footer, 132)
     end
-    printAt(g, muted, footer, 11, 27)
+    printAt(g, colors.muted, showName(footer, 128), 20, 34)
   elseif notice then
-    box(g, ink, 5, 5, 141, 16)
-    box(g, amber, 5, 5, 2, 16)
-    printAt(g, white, notice.message, 11, 8)
+    local colors = hudFrame(g, frameType, drawFrame, windowFill, 3)
+    local first, second = wrapTwo(notice.message, 128)
+    printAt(g, colors.text, first, 20, 12)
+    if second ~= "" then printAt(g, colors.muted, second, 20, 23) end
   end
   g.pop()
 end
