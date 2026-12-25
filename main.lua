@@ -188,7 +188,7 @@ return function(mod)
     if not (hasDex and regular and exit) then return original end
     local rows = {}
     for i, item in ipairs(original) do rows[i] = item end
-    table.insert(rows, exit, { id = ID, label = "POKE-NAV", onSelect = openScreen })
+    table.insert(rows, exit, { id = ID, label = "NAVI-DEX", onSelect = openScreen })
     return rows
   end)
 

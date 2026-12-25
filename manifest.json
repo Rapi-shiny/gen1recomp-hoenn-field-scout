@@ -1,7 +1,7 @@
 {
   "id": "hoenn_field_scout",
-  "name": "Hoenn Poké-Nav",
-  "version": "0.1.7",
+  "name": "Hoenn Navi-Dex",
+  "version": "0.1.8",
   "api": 2,
   "entry": "main.lua",
   "profile": "content",
@@ -9,6 +9,6 @@
   "games": ["ruby", "sapphire", "emerald"],
   "game_version": ">=0.4.20",
   "permissions": ["engine_internals"],
-  "github": "Rapi-shiny/gen1recomp-hoenn-poke-nav",
+  "github": "Rapi-shiny/gen1recomp-hoenn-navi-dex",
   "description": "A field tracker for Hoenn. Catalogue local Pokemon, follow hidden signals and build search ranks and encounter chains."
 }
