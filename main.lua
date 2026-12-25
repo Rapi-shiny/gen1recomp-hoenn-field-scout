@@ -1,4 +1,5 @@
 local ID = "hoenn_field_scout"
+local MAP_TYPE_UNDERGROUND = 4
 
 return function(mod)
   local function localModule(path)
@@ -192,18 +193,26 @@ return function(mod)
     return rows
   end)
 
-  local function drawGrassMarker(camX, camY)
+  local function drawLandMarker(camX, camY)
     if not (trace and trace.mode == "land" and session and game and game.phase == "field"
         and game.session == session and session.map == trace.map and Runtime.isActive()) then return end
     if Stack.busy() or Field.locked or Battle.isActive() then return end
     if Collision.isGrass(trace.x, trace.y) then
-      Marker.draw(trace.x, trace.y, camX, camY)
+      Marker.draw(trace.x, trace.y, camX, camY, "grass")
+    else
+      -- Gen III's underground map type covers both lit and Flash caves.
+      -- The header's cave flag only indicates whether Flash is needed.
+      local mapDef = game.data and game.data.maps and game.data.maps[session.map]
+      if mapDef and tonumber(mapDef.mapType) == MAP_TYPE_UNDERGROUND
+          and Encounters.terrainAt(trace.x, trace.y) == "land" then
+        Marker.draw(trace.x, trace.y, camX, camY, "cave")
+      end
     end
   end
 
   mod.events:on("game.ready", function(event)
     game = event.game
-    Marker.register(drawGrassMarker)
+    Marker.register(drawLandMarker)
   end)
 
   mod.events:on("map.entered", function(event)

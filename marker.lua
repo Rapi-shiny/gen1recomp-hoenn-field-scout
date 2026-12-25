@@ -25,15 +25,24 @@ local frames = {
     "............",
   },
 }
-local palette = {
-  ["+"] = { 0.13, 0.28, 0.21, 0.78 },
-  ["#"] = { 0.04, 0.08, 0.07, 0.87 },
-  ["*"] = { 0.40, 0.58, 0.41, 0.84 },
+local palettes = {
+  grass = {
+    ["+"] = { 0.13, 0.28, 0.21, 0.78 },
+    ["#"] = { 0.04, 0.08, 0.07, 0.87 },
+    ["*"] = { 0.40, 0.58, 0.41, 0.84 },
+  },
+  cave = {
+    ["+"] = { 0.50, 0.43, 0.35, 0.90 },
+    ["#"] = { 0.12, 0.10, 0.11, 0.92 },
+    ["*"] = { 0.80, 0.72, 0.56, 0.90 },
+  },
 }
-local images = {}
+local images = { grass = {}, cave = {} }
 
-local function frameImage(index)
-  if images[index] then return images[index] end
+local function frameImage(index, variant)
+  local cache = images[variant]
+  if cache[index] then return cache[index] end
+  local palette = palettes[variant]
   local rows = frames[index]
   local pixels = love.image.newImageData(#rows[1], #rows)
   for y, row in ipairs(rows) do
@@ -44,13 +53,13 @@ local function frameImage(index)
   end
   local sprite = love.graphics.newImage(pixels)
   sprite:setFilter("nearest", "nearest")
-  images[index] = sprite
+  cache[index] = sprite
   return sprite
 end
 
-function Marker.draw(x, y, camX, camY)
+function Marker.draw(x, y, camX, camY, variant)
   local phase = 1 + math.floor(love.timer.getTime() * 4) % #frames
-  local sprite = frameImage(phase)
+  local sprite = frameImage(phase, variant or "grass")
   local g = love.graphics
   g.push("all")
   g.setColor(1, 1, 1, 1)

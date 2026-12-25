@@ -20,7 +20,7 @@ After that, open **MODS → Check for updates** in the launcher. Choose **Update
 
 Once you receive the Pokédex, open **START → SCOUT**. The radar lists local species, their habitats, and your catching progress. Species you haven't seen appear as **Undiscovered**. Select a species you've seen and press **A** to track it.
 
-- Follow the radar's direction and distance on foot. An animated shadow marks the target tile if it's in grass. Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
+- Follow the radar's direction and distance on foot. An animated shadow marks the target tile in grass and on cave floors where land encounters occur (with a stone-colored shadow in caves). Enter that tile to start the encounter. Running nearby or riding a bike scares the Pokémon away.
 - Track land species on foot, including in caves. Use Surf to track Pokémon found in water or by fishing. The radar lists Pokémon found in breakable rocks.
 - After you first open the radar, it can pick up wild Pokémon on its own. You lose the signal if you wander too far, change maps, or enter another battle.
 - After you first open the radar, each wild encounter raises that species' search rank. Ranks are stored with your save. Catching or defeating a tracked Pokémon extends its chain. The species you're chaining shows the current count. Other identified species show zero. Running away or losing the signal breaks the chain.
@@ -41,6 +41,8 @@ The radar gradually reveals the target's level, IV potential, and either an Egg 
 ## Testing
 
 Since v0.1.1, the radar menu and field indicators draw at the window's resolution. Text density scales with the display size.
+
+Run `lua tests/cave_marker_test.lua` from the repository root (Lua 5.3+ or LuaJIT) to check cave and grass marker visibility, animation, and encounter handoff with simulated field and graphics code.
 
 Headless tests use Gen1Recomp v0.4.20's encounter, event, and menu code with simulated maps and battles. Full playthroughs and in-game rendering across all three games still need verification.
 
