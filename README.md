@@ -22,7 +22,7 @@ Once you receive the Pokédex, open **START → NAVI-DEX**. The radar lists loca
 
 The right panel displays the selected known species' front sprite. Unknown species remain hidden.
 
-When SuperVoxel69 is active in a Gen III game, the land marker is projected onto its 3D world camera.
+When SuperVoxel69 is active in a Gen III game, the land marker is drawn over the presented world using the voxel camera projection and the target tile's elevation. The marker may appear over objects that obscure the target tile.
 
 The field search banner and notices use the selected game frame and native window fill color as well.
 

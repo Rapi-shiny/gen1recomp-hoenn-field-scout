@@ -26,6 +26,8 @@ return function(mod)
   local Options = require("src.core.game3.options")
   local Chrome = require("src.ui.game3.chrome")
   local GameFont = require("src.ui.game3.frlg_font")
+  local Pipelines = require("src.render.Pipelines")
+  local Renderer = require("src.render.Renderer")
   View.setFont(GameFont)
 
   local game, session
@@ -214,36 +216,34 @@ return function(mod)
     if markerVisible() then Marker.draw(trace.x, trace.y, camX, camY) end
   end
 
-  local voxelSource, voxelBridge
-  local function installVoxelBridge()
-    if voxelSource and voxelSource.drawFx == voxelBridge then return end
+  local voxelLibrary, voxel, voxelScene
+  local function drawVoxelMarker(viewport)
+    if not markerVisible() or Pipelines.worldPipeline() ~= "supervoxel69" then return end
     if type(mod.find) ~= "function" then return end
     local ok, sv = pcall(mod.find, "supervoxel69")
-    local source = ok and sv and sv.exports and sv.exports.lib and sv.exports.lib.source
-    if not (source and source.generation == 3 and type(source.drawFx) == "function") then return end
-    local bridge = source._hoennNaviDexBridge
-    if not bridge then
-      bridge = { previous = source.drawFx }
-      bridge.wrapper = function(ctx, project, scale)
-        bridge.previous(ctx, project, scale)
-        if bridge.draw then bridge.draw(project) end
-      end
-      source._hoennNaviDexBridge = bridge
-      source.drawFx = bridge.wrapper
-    end
-    bridge.draw = function(project)
-      if markerVisible() and type(project) == "function" then
-        -- A missing optional graphics feature must not interrupt the world renderer.
-        pcall(Marker.drawProjected, trace.x, trace.y, project)
+    local lib = ok and sv and sv.exports and sv.exports.lib
+    if not (lib and lib.generation == 3 and type(lib.require) == "function") then return end
+    if lib ~= voxelLibrary then
+      local loaded, result = pcall(lib.require, "Voxel3D")
+      if not loaded then return end
+      voxelLibrary, voxel, voxelScene = lib, result, nil
+      if type(lib.gen3) == "function" then
+        local sceneOk, scene = pcall(lib.gen3, "Scene")
+        if sceneOk then voxelScene = scene end
       end
     end
-    voxelSource, voxelBridge = source, source.drawFx
+    if not (voxel and voxel.project and voxel.size) then return end
+    local mirrored = Renderer.mirrorsWorldOverride and Renderer.mirrorsWorldOverride() or false
+    local groundY, groundShift = 0, 0
+    if voxelScene and voxelScene.placeAt then
+      groundY, groundShift = voxelScene.placeAt(trace.x * 16 + 8, trace.y * 16 + 8)
+    end
+    Marker.drawProjected(trace.x, trace.y, voxel, viewport, mirrored, groundY, groundShift)
   end
 
   mod.events:on("game.ready", function(event)
     game = event.game
     Marker.register(drawLandMarker)
-    installVoxelBridge()
   end)
 
   mod.events:on("map.entered", function(event)
@@ -254,7 +254,6 @@ return function(mod)
   mod.hooks:wrap("input.step", function(next, activeGame, dt)
     if activeGame == game then
       syncSession()
-      installVoxelBridge()
       if notice then
         notice.seconds = notice.seconds - (dt or 1 / 60)
         if notice.seconds <= 0 then notice = nil end
@@ -363,6 +362,7 @@ return function(mod)
     if top and top.id == ID then
       top.mod.drawOverlay(viewport)
     elseif not top and (trace or notice) then
+      drawVoxelMarker(viewport)
       View.hud(viewport, trace, notice, Pokemon, chain, frameType, Chrome.userFrame, Chrome.windowFillColor)
     end
     return result

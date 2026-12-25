@@ -58,34 +58,52 @@ function Marker.draw(x, y, camX, camY)
   g.pop()
 end
 
-local projectedMesh
--- SuperVoxel69 projects map coordinates through its own camera. Keep the
--- marker on the ground by projecting the four corners of its sprite.
-function Marker.drawProjected(x, y, project)
+-- Draw projected pixel rows on the HUD after the voxel world is presented.
+-- The projector returns coordinates in the voxel canvas, which can differ
+-- from the window size and render resolution.
+function Marker.drawProjected(x, y, voxel, viewport, mirrored, groundY, groundShift)
+  local w, h = voxel.size()
+  if not (w and h and w > 0 and h > 0 and viewport and viewport.gameWidth > 0
+      and viewport.gameHeight > 0) then return end
   local left, top = x * tileSize + 2, y * tileSize + 5
-  local x0, y0 = project(left, top)
-  local x1, y1 = project(left + 12, top)
-  local x2, y2 = project(left + 12, top + 8)
-  local x3, y3 = project(left, top + 8)
-  if not (x0 and x1 and x2 and x3) then return end
-  local g = love.graphics
-  local vertices = {
-    { x0, y0, 0, 0, 1, 1, 1, 1 }, { x1, y1, 1, 0, 1, 1, 1, 1 },
-    { x2, y2, 1, 1, 1, 1, 1, 1 }, { x3, y3, 0, 1, 1, 1, 1, 1 },
-  }
-  if not projectedMesh then
-    projectedMesh = g.newMesh(vertices, "fan", "stream")
-  else
-    projectedMesh:setVertices(vertices)
+  local function point(px, py)
+    local sx, sy = voxel.project(px, groundY or 0, py + (groundShift or 0))
+    if not (sx and sy) then return nil end
+    if mirrored then sy = h - sy end
+    return viewport.gameX + sx / w * viewport.gameWidth,
+      viewport.gameY + sy / h * viewport.gameHeight
   end
+  local polygons = {}
   local phase = 1 + math.floor(love.timer.getTime() * 4) % #frames
-  projectedMesh:setTexture(frameImage(phase))
+  for row, pixels in ipairs(frames[phase]) do
+    local col = 1
+    while col <= #pixels do
+      local symbol = pixels:sub(col, col)
+      local stop = col + 1
+      while stop <= #pixels and pixels:sub(stop, stop) == symbol do stop = stop + 1 end
+      if palette[symbol] then
+        local x0, y0 = point(left + col - 1, top + row - 1)
+        local x1, y1 = point(left + stop - 1, top + row - 1)
+        local x2, y2 = point(left + stop - 1, top + row)
+        local x3, y3 = point(left + col - 1, top + row)
+        if x0 and x1 and x2 and x3 then
+          polygons[#polygons + 1] = { palette[symbol], { x0, y0, x1, y1, x2, y2, x3, y3 } }
+        end
+      end
+      col = stop
+    end
+  end
+  if #polygons == 0 then return end
+  local g = love.graphics
   g.push("all")
   g.origin()
   g.setShader()
   g.setBlendMode("alpha")
-  g.setColor(1, 1, 1, 1)
-  g.draw(projectedMesh)
+  g.setScissor(viewport.gameX, viewport.gameY, viewport.gameWidth, viewport.gameHeight)
+  for _, poly in ipairs(polygons) do
+    g.setColor(poly[1])
+    g.polygon("fill", poly[2])
+  end
   g.pop()
 end
 
